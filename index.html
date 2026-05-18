@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Responsive Layout Scale Builder</title>
+  <title>Responsive + Grid Dashboard Builder</title>
   <style>
     :root {
       --bg: #f7f3ff;
@@ -13,12 +13,13 @@
       --brand: #8a5cf6;
       --brand2: #ec4f9b;
       --line: #d9d2ea;
-      --header: #f9b548;
+      --header: #f9a43a;
       --nav: #20b486;
-      --main: #5278e8;
-      --aside: #9a66e8;
+      --main: #20a98f;
+      --aside: #8d5df4;
       --aside2: #ed4f8f;
       --footer: #d92c67;
+      --stats: #1394a8;
       --radius: 18px;
       font-family: Prompt, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
@@ -37,9 +38,7 @@
 
     button,
     input,
-    select {
-      font: inherit;
-    }
+    select { font: inherit; }
 
     .app {
       width: min(1180px, calc(100% - 32px));
@@ -49,7 +48,7 @@
 
     .hero {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .kicker {
@@ -81,15 +80,54 @@
       font-weight: 600;
     }
 
+    .page-switcher,
+    .toolbar,
+    .preview-shell,
+    .code-shell {
+      border: 1px solid rgba(217, 210, 234, .85);
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 60px rgba(84, 53, 143, .12);
+    }
+
+    .page-switcher {
+      width: fit-content;
+      max-width: 100%;
+      display: flex;
+      gap: 8px;
+      margin: 0 auto 14px;
+      padding: 8px;
+      border-radius: 999px;
+    }
+
+    .page-btn,
+    .preset,
+    .tab,
+    .copy-btn {
+      cursor: pointer;
+      transition: transform .18s ease, color .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+
+    .page-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      color: #6f6682;
+      background: transparent;
+      font-weight: 900;
+    }
+
+    .page-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand2), var(--brand));
+      box-shadow: 0 10px 22px rgba(138, 92, 246, .26);
+    }
+
     .toolbar {
       display: grid;
       gap: 14px;
       padding: 16px;
-      border: 1px solid rgba(217, 210, 234, .85);
       border-radius: 28px;
-      background: var(--panel);
-      backdrop-filter: blur(14px);
-      box-shadow: 0 18px 60px rgba(84, 53, 143, .12);
     }
 
     .controls {
@@ -113,8 +151,6 @@
       color: #6f6682;
       background: #fff;
       box-shadow: 0 6px 20px rgba(73, 48, 125, .08);
-      cursor: poPrompt;
-      transition: transform .18s ease, color .18s ease, background .18s ease, box-shadow .18s ease;
     }
 
     .preset strong {
@@ -130,9 +166,9 @@
       opacity: .75;
     }
 
-    .preset:hover {
-      transform: translateY(-1px);
-    }
+    .page-btn:hover,
+    .preset:hover,
+    .copy-btn:hover { transform: translateY(-1px); }
 
     .preset.active {
       color: #fff;
@@ -208,10 +244,7 @@
 
     .preview-shell,
     .code-shell {
-      border: 1px solid rgba(217, 210, 234, .85);
       border-radius: 28px;
-      background: rgba(255, 255, 255, .76);
-      box-shadow: 0 18px 60px rgba(84, 53, 143, .11);
       overflow: hidden;
     }
 
@@ -268,10 +301,10 @@
     .layout-demo {
       display: grid;
       grid-template-columns: var(--cols);
-      grid-template-rows: auto auto 1fr auto;
+      grid-template-rows: var(--rows);
       grid-template-areas: var(--areas);
       gap: var(--gap);
-      min-height: clamp(430px, calc(var(--w) * .5px), 680px);
+      min-height: var(--demo-h);
       padding: 12px;
       border: 2px dashed rgba(138, 92, 246, .22);
       border-radius: 18px;
@@ -304,9 +337,11 @@
 
     .header { grid-area: header; --section-color: var(--header); --section-bg: #fff6e1; --section-border: #f5d99a; min-height: 52px; }
     .nav { grid-area: nav; --section-color: var(--nav); --section-bg: #e8fff6; --section-border: #aee8d3; min-height: 48px; }
-    .aside-left { grid-area: asideLeft; --section-color: var(--aside); --section-bg: #f4ecff; --section-border: #d8c0ff; min-height: 210px; }
-    .main { grid-area: main; --section-color: var(--main); --section-bg: #eef3ff; --section-border: #bdccfa; min-height: 260px; }
+    .aside-left { grid-area: sidebar; --section-color: var(--aside); --section-bg: #f4ecff; --section-border: #d8c0ff; min-height: 210px; }
+    .main { grid-area: main; --section-color: var(--main); --section-bg: #e9faf5; --section-border: #b9e8db; min-height: 260px; }
     .aside-right { grid-area: asideRight; --section-color: var(--aside2); --section-bg: #fff0f6; --section-border: #f5bdd4; min-height: 210px; }
+    .widget { grid-area: widget; --section-color: var(--footer); --section-bg: #fff0f7; --section-border: #f3b8d2; min-height: 120px; }
+    .stats { grid-area: stats; --section-color: var(--stats); --section-bg: #edfaff; --section-border: #b9dfec; min-height: 120px; }
     .footer { grid-area: footer; --section-color: var(--footer); --section-bg: #fff1f5; --section-border: #f2b2c6; min-height: 52px; }
 
     .skeleton {
@@ -325,17 +360,14 @@
     }
 
     .line { height: 7px; }
-    .block { height: 28px; border-radius: 5px; }
+    .block { height: 28px; border-radius: 7px; }
     .w25 { width: 25%; } .w35 { width: 35%; } .w45 { width: 45%; } .w55 { width: 55%; } .w70 { width: 70%; } .w90 { width: 90%; }
 
-    .main .skeleton {
-      grid-template-columns: repeat(6, 1fr);
-    }
-
-    .main .line:first-child { grid-column: span 2; }
-    .main .line:nth-child(2) { grid-column: span 5; }
+    .main .skeleton { grid-template-columns: repeat(6, 1fr); }
+    .main .line:first-child { grid-column: span 4; }
+    .main .line:nth-child(2) { grid-column: span 2; justify-self: end; }
     .main .block { grid-column: span 2; }
-    .main .large { grid-column: 1 / -1; height: clamp(120px, calc(var(--w) * .22px), 300px); border-radius: 8px; }
+    .main .large { grid-column: 1 / -1; height: clamp(90px, calc(var(--w) * .18px), 260px); border-radius: 8px; }
 
     .code-shell {
       background: #171827;
@@ -365,7 +397,6 @@
       padding: 7px 12px;
       color: #c9c4d7;
       background: transparent;
-      cursor: poPrompt;
     }
 
     .tab.active {
@@ -381,14 +412,13 @@
       color: #fff;
       background: linear-gradient(135deg, #20b486, #1e8fe8);
       font-weight: 800;
-      cursor: poPrompt;
     }
 
     pre {
       margin: 0;
       padding: 18px;
       min-height: 260px;
-      max-height: 420px;
+      max-height: 430px;
       overflow: auto;
       line-height: 1.55;
       font-size: 13px;
@@ -434,29 +464,29 @@
       color: var(--ink);
     }
 
+    [hidden] { display: none !important; }
+
     @media (max-width: 780px) {
       .controls,
-      .settings {
-        grid-template-columns: 1fr;
-      }
-
-      .size-badge {
-        justify-self: center;
-      }
-
-      .preview-stage {
-        padding: 14px;
-      }
+      .settings { grid-template-columns: 1fr; }
+      .size-badge { justify-self: center; }
+      .preview-stage { padding: 14px; }
+      .page-switcher { width: 100%; justify-content: center; }
     }
   </style>
 </head>
 <body>
   <main class="app">
     <section class="hero">
-      <p class="kicker">CSS Promptactive Tutorial</p>
-      <h1>Responsive <span>Layout</span></h1>
-      <p class="subtitle">ลากเพื่อเลือก scale แล้ว copy code ไปใช้ได้ทันที</p>
+      <p class="kicker" id="kicker">CSS Interactive Tutorial</p>
+      <h1 id="title">Responsive <span>Layout</span></h1>
+      <p class="subtitle" id="subtitle">ลากเพื่อเลือก scale แล้ว copy code ไปใช้ได้ทันที</p>
     </section>
+
+    <div class="page-switcher" aria-label="เลือกหน้า">
+      <button class="page-btn active" type="button" data-page="responsive">Responsive Layout</button>
+      <button class="page-btn" type="button" data-page="dashboard">Grid Dashboard</button>
+    </div>
 
     <section class="toolbar" aria-label="Layout controls">
       <div class="controls">
@@ -476,19 +506,27 @@
       </div>
 
       <div class="settings">
-        <div class="field">
+        <div class="field" id="leftAsideField">
           <label for="leftAside">Left aside</label>
           <select id="leftAside">
             <option value="on">แสดง</option>
             <option value="off">ซ่อน</option>
           </select>
         </div>
-        <div class="field">
+        <div class="field" id="rightAsideField">
           <label for="rightAside">Right aside</label>
           <select id="rightAside">
             <option value="auto">Auto ตาม breakpoint</option>
             <option value="on">แสดง</option>
             <option value="off">ซ่อน</option>
+          </select>
+        </div>
+        <div class="field" id="dashboardDensityField" hidden>
+          <label for="dashboardDensity">Dashboard density</label>
+          <select id="dashboardDensity">
+            <option value="comfortable">Comfortable</option>
+            <option value="compact">Compact</option>
+            <option value="spacious">Spacious</option>
           </select>
         </div>
         <div class="field">
@@ -513,8 +551,10 @@
             <div class="layout-demo" id="layoutDemo">
               <header class="section header" data-label="Header"><div class="skeleton"><div class="line w70"></div><div class="line w35"></div></div></header>
               <nav class="section nav" data-label="Nav"><div class="skeleton"><div class="line w55"></div><div class="line w25"></div></div></nav>
-              <aside class="section aside-left" data-label="Aside"><div class="skeleton"><div class="line w90"></div><div class="line w90"></div><div class="line w70"></div><div class="block"></div><div class="line w55"></div></div></aside>
+              <aside class="section aside-left" data-label="Sidebar"><div class="skeleton"><div class="line w90"></div><div class="line w90"></div><div class="line w70"></div><div class="block"></div><div class="line w55"></div></div></aside>
               <main class="section main" data-label="Main"><div class="skeleton"><div class="line"></div><div class="line"></div><div class="block"></div><div class="block"></div><div class="block"></div><div class="large"></div></div></main>
+              <section class="section widget" data-label="Widget"><div class="skeleton"><div class="line w45"></div><div class="line w70"></div><div class="line w55"></div><div class="line w90"></div></div></section>
+              <section class="section stats" data-label="Statistics"><div class="skeleton"><div class="line w45"></div><div class="line w70"></div><div class="line w55"></div><div class="line w25"></div></div></section>
               <aside class="section aside-right" data-label="Aside"><div class="skeleton"><div class="line w55"></div><div class="line w35"></div><div class="block"></div><div class="line w90"></div><div class="line w70"></div></div></aside>
               <footer class="section footer" data-label="Footer"><div class="skeleton"><div class="line w45"></div><div class="line w25"></div></div></footer>
             </div>
@@ -537,19 +577,42 @@
   </main>
 
   <script>
-    const breakpoints = [
-      { key: 'mobile', label: 'Mobile', min: 320, note: '< 480px' },
-      { key: 'tablet', label: 'Tablet', min: 480, note: '≥ 480px' },
-      { key: 'laptop', label: 'Laptop', min: 768, note: '≥ 768px' },
-      { key: 'desktop', label: 'Desktop', min: 1024, note: '≥ 1024px' },
-      { key: 'wide', label: 'Wide', min: 1280, note: '≥ 1280px' },
-    ];
+    const pageMeta = {
+      responsive: {
+        kicker: 'CSS Interactive Tutorial',
+        title: 'Responsive <span>Layout</span>',
+        subtitle: 'ลากเพื่อเลือก scale แล้ว copy code ไปใช้ได้ทันที',
+      },
+      dashboard: {
+        kicker: 'AI-First Components',
+        title: 'Grid <span>Dashboard</span> Layout',
+        subtitle: '6 regions · CSS Grid · skeleton structure',
+      }
+    };
+
+    const presetSets = {
+      responsive: [
+        { key: 'mobile', label: 'Mobile', min: 320, note: '< 480px' },
+        { key: 'tablet', label: 'Tablet', min: 480, note: '≥ 480px' },
+        { key: 'laptop', label: 'Laptop', min: 768, note: '≥ 768px' },
+        { key: 'desktop', label: 'Desktop', min: 1024, note: '≥ 1024px' },
+        { key: 'wide', label: 'Wide', min: 1280, note: '≥ 1280px' },
+      ],
+      dashboard: [
+        { key: 'mobile', label: 'Mobile', min: 320, note: 'stack' },
+        { key: 'tablet', label: 'Tablet', min: 720, note: '2 columns' },
+        { key: 'desktop', label: 'Desktop', min: 1024, note: 'dashboard' },
+        { key: 'free', label: '+ Free', min: 1280, note: 'wide canvas' },
+      ]
+    };
 
     const state = {
+      page: 'responsive',
       width: 768,
       tab: 'css',
       leftAside: 'on',
       rightAside: 'auto',
+      dashboardDensity: 'comfortable',
       gap: 12,
       maxWidth: 1180,
     };
@@ -565,60 +628,108 @@
     const copyBtn = $('#copyBtn');
 
     function currentMode(width) {
-      return breakpoints.reduce((active, item) => width >= item.min ? item : active, breakpoints[0]);
+      return presetSets[state.page].reduce((active, item) => width >= item.min ? item : active, presetSets[state.page][0]);
     }
 
-    function resolveLayout(width) {
+    function q(area) {
+      return '"' + area + '"';
+    }
+
+    function resolveResponsiveLayout(width) {
       const leftVisible = state.leftAside === 'on';
       const rightVisible = state.rightAside === 'on' || (state.rightAside === 'auto' && width >= 1024);
 
-      if (width < 480) {
-        return {
-          cols: '1fr',
-          areas: `"header" "nav" ${leftVisible ? '"asideLeft" ' : ''}"main" ${rightVisible ? '"asideRight" ' : ''}"footer"`,
-          comment: 'Base / Mobile = single column stack',
-          leftVisible,
-          rightVisible,
-        };
-      }
-
       if (width < 768) {
+        const rows = ['header', 'nav'];
+        if (leftVisible) rows.push('sidebar');
+        rows.push('main');
+        if (rightVisible) rows.push('asideRight');
+        rows.push('footer');
         return {
           cols: '1fr',
-          areas: `"header" "nav" ${leftVisible ? '"asideLeft" ' : ''}"main" ${rightVisible ? '"asideRight" ' : ''}"footer"`,
-          comment: 'Tablet = one column, wider spacing',
-          leftVisible,
-          rightVisible,
+          rows: 'auto auto auto 1fr auto auto',
+          areas: rows.map(q).join(' '),
+          comment: width < 480 ? 'Base / Mobile = single column stack' : 'Tablet = one column, wider spacing',
+          visible: { header: true, nav: true, sidebar: leftVisible, main: true, widget: false, stats: false, asideRight: rightVisible, footer: true },
         };
       }
 
       if (width < 1024) {
         return {
           cols: leftVisible ? '220px minmax(0, 1fr)' : 'minmax(0, 1fr)',
+          rows: 'auto auto 1fr auto auto',
           areas: leftVisible
-            ? `"header header" "nav nav" "asideLeft main" ${rightVisible ? '"asideRight asideRight" ' : ''}"footer footer"`
-            : `"header" "nav" "main" ${rightVisible ? '"asideRight" ' : ''}"footer"`,
+            ? '"header header" "nav nav" "sidebar main" ' + (rightVisible ? '"asideRight asideRight" ' : '') + '"footer footer"'
+            : '"header" "nav" "main" ' + (rightVisible ? '"asideRight" ' : '') + '"footer"',
           comment: 'Laptop = content + left sidebar',
-          leftVisible,
-          rightVisible,
+          visible: { header: true, nav: true, sidebar: leftVisible, main: true, widget: false, stats: false, asideRight: rightVisible, footer: true },
         };
       }
 
       return {
         cols: `${leftVisible ? '220px ' : ''}minmax(0, 1fr)${rightVisible ? ' 260px' : ''}`,
-        areas: `"header header header" "nav nav nav" ${leftVisible && rightVisible ? '"asideLeft main asideRight"' : leftVisible ? '"asideLeft main main"' : rightVisible ? '"main main asideRight"' : '"main main main"'} "footer footer footer"`,
+        rows: 'auto auto 1fr auto',
+        areas: '"header header header" "nav nav nav" ' +
+          (leftVisible && rightVisible ? '"sidebar main asideRight"' : leftVisible ? '"sidebar main main"' : rightVisible ? '"main main asideRight"' : '"main main main"') +
+          ' "footer footer footer"',
         comment: width >= 1280 ? 'Wide = roomy three-column layout' : 'Desktop = main area with sidebars',
-        leftVisible,
-        rightVisible,
+        visible: { header: true, nav: true, sidebar: leftVisible, main: true, widget: false, stats: false, asideRight: rightVisible, footer: true },
       };
     }
 
-    function cssSnippet(layout) {
-      const mobileRows = state.leftAside === 'on'
-        ? `"header"\n    "nav"\n    "asideLeft"\n    "main"\n    ${layout.rightVisible ? '"asideRight"\n    ' : ''}"footer"`
-        : `"header"\n    "nav"\n    "main"\n    ${layout.rightVisible ? '"asideRight"\n    ' : ''}"footer"`;
+    function resolveDashboardLayout(width) {
+      const density = {
+        compact: { sidebar: 180, stats: 240, minH: '430px' },
+        comfortable: { sidebar: 220, stats: 280, minH: '520px' },
+        spacious: { sidebar: 260, stats: 320, minH: '620px' },
+      }[state.dashboardDensity];
 
-      return `/* ${layout.comment} */
+      if (width < 720) {
+        return {
+          cols: '1fr',
+          rows: 'auto auto 1fr auto auto auto',
+          areas: '"header" "sidebar" "main" "widget" "stats" "footer"',
+          comment: 'Mobile = dashboard stack',
+          minH: density.minH,
+          visible: { header: true, nav: false, sidebar: true, main: true, widget: true, stats: true, asideRight: false, footer: true },
+        };
+      }
+
+      if (width < 1024) {
+        return {
+          cols: `${density.sidebar}px minmax(0, 1fr)`,
+          rows: 'auto 1fr auto auto',
+          areas: '"header header" "sidebar main" "sidebar widget" "footer footer"',
+          comment: 'Tablet = sidebar + content stack',
+          minH: density.minH,
+          visible: { header: true, nav: false, sidebar: true, main: true, widget: true, stats: false, asideRight: false, footer: true },
+        };
+      }
+
+      return {
+        cols: `${density.sidebar}px minmax(0, 1fr) minmax(${density.stats}px, .55fr)`,
+        rows: 'auto 1fr auto auto',
+        areas: '"header header header" "sidebar main main" "sidebar widget stats" "footer footer footer"',
+        comment: width >= 1280 ? 'Free / Wide = dashboard with roomy widgets' : 'Desktop = 6-region dashboard grid',
+        minH: density.minH,
+        visible: { header: true, nav: false, sidebar: true, main: true, widget: true, stats: true, asideRight: false, footer: true },
+      };
+    }
+
+    function resolveLayout(width) {
+      return state.page === 'dashboard' ? resolveDashboardLayout(width) : resolveResponsiveLayout(width);
+    }
+
+    function cssResponsiveSnippet() {
+      const showLeft = state.leftAside === 'on';
+      const showRight = state.rightAside !== 'off';
+      const mobileRows = ['"header"', '"nav"'];
+      if (showLeft) mobileRows.push('"sidebar"');
+      mobileRows.push('"main"');
+      if (showRight && state.rightAside === 'on') mobileRows.push('"asideRight"');
+      mobileRows.push('"footer"');
+
+      return `/* Responsive Layout */
 :root {
   --layout-gap: ${state.gap}px;
   --layout-max: ${state.maxWidth}px;
@@ -631,65 +742,142 @@
   gap: var(--layout-gap);
   grid-template-columns: 1fr;
   grid-template-areas:
-    ${mobileRows};
+    ${mobileRows.join('\n    ')};
 }
 
 .header { grid-area: header; }
 .nav { grid-area: nav; }
-.aside-left { grid-area: asideLeft; }
+.sidebar { grid-area: sidebar; }
 .main { grid-area: main; min-width: 0; }
 .aside-right { grid-area: asideRight; }
 .footer { grid-area: footer; }
 
 @media (min-width: 768px) {
   .layout {
-    grid-template-columns: ${state.leftAside === 'on' ? '220px minmax(0, 1fr)' : 'minmax(0, 1fr)'};
+    grid-template-columns: ${showLeft ? '220px minmax(0, 1fr)' : 'minmax(0, 1fr)'};
     grid-template-areas:
-      ${state.leftAside === 'on'
-        ? `"header header"\n      "nav nav"\n      "asideLeft main"\n      "footer footer"`
+      ${showLeft
+        ? `"header header"\n      "nav nav"\n      "sidebar main"\n      "footer footer"`
         : `"header"\n      "nav"\n      "main"\n      "footer"`};
   }
 }
 
 @media (min-width: 1024px) {
   .layout {
-    grid-template-columns: ${state.leftAside === 'on' ? '220px ' : ''}minmax(0, 1fr)${state.rightAside !== 'off' ? ' 260px' : ''};
+    grid-template-columns: ${showLeft ? '220px ' : ''}minmax(0, 1fr)${showRight ? ' 260px' : ''};
     grid-template-areas:
       "header header header"
       "nav nav nav"
-      ${state.leftAside === 'on' && state.rightAside !== 'off'
-        ? `"asideLeft main asideRight"`
-        : state.leftAside === 'on'
-          ? `"asideLeft main main"`
-          : state.rightAside !== 'off'
-            ? `"main main asideRight"`
-            : `"main main main"`}
+      ${showLeft && showRight ? `"sidebar main asideRight"` : showLeft ? `"sidebar main main"` : showRight ? `"main main asideRight"` : `"main main main"`}
       "footer footer footer";
   }
 }`;
     }
 
-    function htmlSnippet() {
+    function cssDashboardSnippet() {
+      const density = {
+        compact: { sidebar: 180, stats: 240 },
+        comfortable: { sidebar: 220, stats: 280 },
+        spacious: { sidebar: 260, stats: 320 },
+      }[state.dashboardDensity];
+
+      return `/* Grid Dashboard Layout: 6 regions */
+:root {
+  --layout-gap: ${state.gap}px;
+  --layout-max: ${state.maxWidth}px;
+  --sidebar-w: ${density.sidebar}px;
+  --stats-w: ${density.stats}px;
+}
+
+.dashboard {
+  width: min(100% - 32px, var(--layout-max));
+  margin-inline: auto;
+  display: grid;
+  gap: var(--layout-gap);
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "header"
+    "sidebar"
+    "main"
+    "widget"
+    "stats"
+    "footer";
+}
+
+.header { grid-area: header; }
+.sidebar { grid-area: sidebar; }
+.main { grid-area: main; min-width: 0; }
+.widget { grid-area: widget; }
+.stats { grid-area: stats; }
+.footer { grid-area: footer; }
+
+@media (min-width: 720px) {
+  .dashboard {
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    grid-template-areas:
+      "header header"
+      "sidebar main"
+      "sidebar widget"
+      "footer footer";
+  }
+
+  .stats { display: none; }
+}
+
+@media (min-width: 1024px) {
+  .dashboard {
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr) minmax(var(--stats-w), .55fr);
+    grid-template-areas:
+      "header header header"
+      "sidebar main main"
+      "sidebar widget stats"
+      "footer footer footer";
+  }
+
+  .stats { display: block; }
+}`;
+    }
+
+    function htmlResponsiveSnippet() {
       return `<div class="layout">
   <header class="header">Header</header>
   <nav class="nav">Navigation</nav>
-  <aside class="aside-left">Left sidebar</aside>
+  <aside class="sidebar">Left sidebar</aside>
   <main class="main">Main content</main>
   <aside class="aside-right">Right sidebar</aside>
   <footer class="footer">Footer</footer>
 </div>`;
     }
 
-    function fullSnippet(layout) {
+    function htmlDashboardSnippet() {
+      return `<div class="dashboard">
+  <header class="header">Header</header>
+  <aside class="sidebar">Sidebar</aside>
+  <main class="main">Main content</main>
+  <section class="widget">Widget</section>
+  <section class="stats">Statistics</section>
+  <footer class="footer">Footer</footer>
+</div>`;
+    }
+
+    function cssSnippet() {
+      return state.page === 'dashboard' ? cssDashboardSnippet() : cssResponsiveSnippet();
+    }
+
+    function htmlSnippet() {
+      return state.page === 'dashboard' ? htmlDashboardSnippet() : htmlResponsiveSnippet();
+    }
+
+    function fullSnippet() {
       return `<!doctype html>
 <html lang="th">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
-${cssSnippet(layout).split('\n').map(line => '    ' + line).join('\n')}
+${cssSnippet().split('\n').map(line => '    ' + line).join('\n')}
 
-    .layout > * {
+    ${state.page === 'dashboard' ? '.dashboard' : '.layout'} > * {
       min-height: 80px;
       padding: 16px;
       border-radius: 14px;
@@ -705,12 +893,41 @@ ${cssSnippet(layout).split('\n').map(line => '    ' + line).join('\n')}
     }
 
     function renderPresets(mode) {
-      presets.innerHTML = breakpoints.map(item => `
+      presets.innerHTML = presetSets[state.page].map(item => `
         <button class="preset ${item.key === mode.key ? 'active' : ''}" type="button" data-width="${item.min}">
           <strong>${item.label}</strong>
           <small>${item.note}</small>
         </button>
       `).join('');
+    }
+
+    function setSectionVisibility(visible) {
+      const map = {
+        header: '.header',
+        nav: '.nav',
+        sidebar: '.aside-left',
+        main: '.main',
+        widget: '.widget',
+        stats: '.stats',
+        asideRight: '.aside-right',
+        footer: '.footer',
+      };
+
+      Object.entries(map).forEach(([key, selector]) => {
+        const el = document.querySelector(selector);
+        el.hidden = !visible[key];
+      });
+    }
+
+    function updatePageMeta() {
+      const meta = pageMeta[state.page];
+      $('#kicker').textContent = meta.kicker;
+      $('#title').innerHTML = meta.title;
+      $('#subtitle').textContent = meta.subtitle;
+      document.querySelectorAll('.page-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.page === state.page));
+      $('#leftAsideField').hidden = state.page === 'dashboard';
+      $('#rightAsideField').hidden = state.page === 'dashboard';
+      $('#dashboardDensityField').hidden = state.page !== 'dashboard';
     }
 
     function update() {
@@ -723,19 +940,20 @@ ${cssSnippet(layout).split('\n').map(line => '    ' + line).join('\n')}
       deviceFrame.style.setProperty('--w', state.width);
       layoutDemo.style.setProperty('--w', state.width);
       layoutDemo.style.setProperty('--cols', layout.cols);
+      layoutDemo.style.setProperty('--rows', layout.rows);
       layoutDemo.style.setProperty('--gap', state.gap + 'px');
       layoutDemo.style.setProperty('--areas', layout.areas);
+      layoutDemo.style.setProperty('--demo-h', layout.minH || 'clamp(430px, calc(var(--w) * .5px), 680px)');
 
-      document.querySelector('.aside-left').style.display = layout.leftVisible ? '' : 'none';
-      document.querySelector('.aside-right').style.display = layout.rightVisible ? '' : 'none';
-
+      setSectionVisibility(layout.visible);
+      updatePageMeta();
       renderPresets(mode);
 
       const snippet = state.tab === 'css'
-        ? cssSnippet(layout)
+        ? cssSnippet()
         : state.tab === 'html'
           ? htmlSnippet()
-          : fullSnippet(layout);
+          : fullSnippet();
 
       codeOutput.textContent = snippet;
     }
@@ -749,6 +967,14 @@ ${cssSnippet(layout).split('\n').map(line => '    ' + line).join('\n')}
       const btn = event.target.closest('button[data-width]');
       if (!btn) return;
       state.width = Number(btn.dataset.width);
+      update();
+    });
+
+    document.querySelector('.page-switcher').addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-page]');
+      if (!btn) return;
+      state.page = btn.dataset.page;
+      state.width = state.page === 'dashboard' ? 1024 : 768;
       update();
     });
 
@@ -767,6 +993,11 @@ ${cssSnippet(layout).split('\n').map(line => '    ' + line).join('\n')}
 
     $('#rightAside').addEventListener('change', (event) => {
       state.rightAside = event.target.value;
+      update();
+    });
+
+    $('#dashboardDensity').addEventListener('change', (event) => {
+      state.dashboardDensity = event.target.value;
       update();
     });
 
