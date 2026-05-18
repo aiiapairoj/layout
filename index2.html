@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Responsive Layout — Interactive Playground · AI Pairoj</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root{
+    --bg-1:#f6f4ff; --bg-2:#fff3ec; --bg-3:#fee7f1;
+    --surface:rgba(255,255,255,.65);
+    --surface-strong:rgba(255,255,255,.85);
+    --border:rgba(20,16,40,.08);
+    --ink:#1b1633; --ink-soft:#5b5275;
+    --accent:#7c3aed; --accent-2:#ec4899; --accent-3:#f97316;
+    --header:#fbbf24; --nav:#10b981; --aside:#ec4899; --main:#3b82f6; --footer:#1e293b;
+    --code-bg:#0e0b1f; --code-fg:#e9e6ff;
+    --shadow:0 30px 60px -30px rgba(48,30,80,.35), 0 8px 20px -10px rgba(48,30,80,.18);
+  }
+  [data-theme="dark"]{
+    --bg-1:#0b0a14; --bg-2:#13102a; --bg-3:#1a0f2e;
+    --surface:rgba(28,22,52,.6);
+    --surface-strong:rgba(28,22,52,.85);
+    --border:rgba(255,255,255,.08);
+    --ink:#f3f0ff; --ink-soft:#a8a0c7;
+    --code-bg:#070512; --code-fg:#e9e6ff;
+    --shadow:0 30px 60px -30px rgba(0,0,0,.7), 0 8px 20px -10px rgba(0,0,0,.4);
+  }
+  html,body{height:100%}
+  body{
+    font-family:'Prompt',ui-sans-serif,system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, var(--bg-3), transparent 60%),
+      radial-gradient(900px 600px at 110% 10%, var(--bg-2), transparent 55%),
+      radial-gradient(900px 700px at 50% 110%, #e8e1ff, transparent 60%),
+      var(--bg-1);
+    background-attachment: fixed;
+    -webkit-font-smoothing:antialiased;
+  }
+  [data-theme="dark"] body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #2a0f3f, transparent 60%),
+      radial-gradient(900px 600px at 110% 10%, #0f1f3a, transparent 55%),
+      radial-gradient(900px 700px at 50% 110%, #1a0a2e, transparent 60%),
+      var(--bg-1);
+  }
+  .glass{ background:var(--surface); backdrop-filter:blur(20px) saturate(140%); -webkit-backdrop-filter:blur(20px) saturate(140%); border:1px solid var(--border); box-shadow:var(--shadow); }
+  .glass-strong{ background:var(--surface-strong); backdrop-filter:blur(24px) saturate(160%); -webkit-backdrop-filter:blur(24px) saturate(160%); border:1px solid var(--border); box-shadow:var(--shadow); }
+
+  .display-title{ font-weight:800; letter-spacing:-.03em; line-height:1.05; }
+  .gradient-text{
+    background:linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 50%, var(--accent-3) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  /* Device pill selector */
+  .pill-track{ background:var(--surface-strong); border:1px solid var(--border); border-radius:999px; padding:6px; display:inline-flex; gap:4px; }
+  .pill{ position:relative; padding:10px 18px; border-radius:999px; font-weight:500; font-size:14px; color:var(--ink-soft); cursor:pointer; transition:color .2s; display:flex; flex-direction:column; align-items:center; line-height:1.1; min-width:80px; }
+  .pill small{ font-size:10px; opacity:.7; font-weight:400; margin-top:2px; }
+  .pill.active{ color:white; }
+  .pill.active::before{
+    content:""; position:absolute; inset:0; border-radius:999px; z-index:-1;
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 8px 24px -8px rgba(124,58,237,.6);
+  }
+  .pill:not(.active):hover{ color:var(--ink); }
+
+  .badge-px{
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    color:white; padding:8px 18px; border-radius:999px; font-weight:600; font-size:13px;
+    box-shadow:0 8px 20px -8px rgba(236,72,153,.5);
+    font-feature-settings:"tnum";
+  }
+
+  /* Ruler */
+  .ruler{ height:6px; border-radius:999px; background: linear-gradient(90deg, #fde68a 0%, #fca5a5 33%, #c4b5fd 66%, #93c5fd 100%); position:relative; }
+  .ruler-marks{ position:relative; height:18px; font-size:11px; color:var(--ink-soft); font-weight:500; }
+  .ruler-marks span{ position:absolute; transform:translateX(-50%); }
+
+  /* Preview frame */
+  .preview-shell{
+    position:relative; height:560px;
+    border-radius:24px;
+    background:linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,.15));
+    border:1px solid var(--border);
+    overflow:hidden;
+    backdrop-filter:blur(10px);
+  }
+  [data-theme="dark"] .preview-shell{
+    background:linear-gradient(180deg, rgba(40,30,80,.3), rgba(20,15,40,.2));
+  }
+  .preview-canvas{
+    position:absolute; inset:0;
+    display:flex; align-items:stretch; justify-content:flex-start;
+    padding:14px 0 14px 14px;
+  }
+  .preview-frame{
+    background:#fff; border-radius:14px; box-shadow:0 20px 50px -25px rgba(48,30,80,.4), inset 0 0 0 1px rgba(20,16,40,.05);
+    height:100%; overflow:hidden; position:relative;
+    transition: box-shadow .15s;
+  }
+  [data-theme="dark"] .preview-frame{ background:#f8f5ff; }
+  .resize-handle{
+    position:absolute; right:-10px; top:50%; transform:translateY(-50%);
+    width:36px; height:64px; border-radius:12px;
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow:0 8px 20px -6px rgba(124,58,237,.5);
+    cursor:ew-resize; display:flex; align-items:center; justify-content:center;
+    z-index:5; user-select:none;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .resize-handle:hover{ transform:translateY(-50%) scale(1.08); box-shadow:0 12px 30px -8px rgba(124,58,237,.7); }
+  .resize-handle.dragging{ transform:translateY(-50%) scale(1.12); }
+  .resize-handle::before{
+    content:"⇆"; color:white; font-size:18px; font-weight:700;
+  }
+
+  /* Layout demo using container query */
+  .demo-layout{ container-type:inline-size; height:100%; padding:14px; overflow-y:auto; }
+  .layout{
+    display:grid; gap:10px;
+    grid-template-columns:1fr;
+    grid-template-areas:
+      'header'
+      'nav'
+      'aside1'
+      'main'
+      'aside2'
+      'footer';
+  }
+  @container (min-width: 480px){
+    .layout{
+      grid-template-columns: 5rem 1fr;
+      grid-template-areas:
+        'header header'
+        'nav    nav'
+        'aside1 main'
+        'aside1 aside2'
+        'footer footer';
+    }
+  }
+  @container (min-width: 768px){
+    .layout{
+      grid-template-columns: 6rem 1fr 6rem;
+      grid-template-areas:
+        'header header header'
+        'nav    nav    nav'
+        'aside1 main   aside2'
+        'footer footer footer';
+    }
+  }
+  @container (min-width: 1024px){
+    .layout{
+      grid-template-columns: 8rem 1fr 8rem;
+    }
+  }
+
+  .cell{ background:#fafafa; border-radius:10px; padding:14px 12px; position:relative; min-height:60px; box-shadow:inset 0 0 0 1px rgba(20,16,40,.05); }
+  .cell-header{ grid-area:header; background:linear-gradient(90deg, #fef3c7, #fed7aa); min-height:50px; }
+  .cell-nav{ grid-area:nav; background:linear-gradient(90deg, #d1fae5, #a7f3d0); min-height:42px; }
+  .cell-aside1{ grid-area:aside1; background:linear-gradient(180deg, #ede9fe, #ddd6fe); }
+  .cell-main{ grid-area:main; background:linear-gradient(180deg, #dbeafe, #bfdbfe); min-height:280px; }
+  .cell-aside2{ grid-area:aside2; background:linear-gradient(180deg, #fce7f3, #fbcfe8); }
+  .cell-footer{ grid-area:footer; background:linear-gradient(90deg, #e0e7ff, #c7d2fe); min-height:42px; }
+
+  .tag{ position:absolute; top:8px; left:8px; padding:3px 10px; border-radius:999px; font-size:10px; font-weight:700; color:white; letter-spacing:.04em; }
+  .tag-header{ background:#f59e0b; }
+  .tag-nav{ background:#10b981; }
+  .tag-aside{ background:#ec4899; }
+  .tag-main{ background:#3b82f6; }
+  .tag-footer{ background:#1e293b; }
+
+  .skeleton-line{ height:7px; border-radius:99px; background:rgba(255,255,255,.7); margin:6px 0; }
+  .skeleton-line.w-60{ width:60%; }
+  .skeleton-line.w-80{ width:80%; }
+  .skeleton-line.w-40{ width:40%; }
+  .skeleton-block{ height:18px; border-radius:6px; background:rgba(255,255,255,.65); margin:6px 0; }
+
+  /* Code panel */
+  .code-panel{
+    background:var(--code-bg); border-radius:18px; overflow:hidden;
+    box-shadow:0 30px 60px -30px rgba(7,5,18,.5), inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .code-tabs{ display:flex; align-items:center; gap:6px; padding:14px 18px 0; flex-wrap:wrap; }
+  .code-tab{
+    padding:7px 14px; border-radius:999px; font-size:12px; font-weight:500;
+    color:#a8a0c7; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06);
+    cursor:pointer; transition: all .15s;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .code-tab:hover{ background:rgba(255,255,255,.08); color:#e9e6ff; }
+  .code-tab.active{
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    color:white; border-color:transparent;
+    box-shadow:0 6px 16px -4px rgba(236,72,153,.4);
+  }
+  .code-dot{
+    display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:#22c55e; margin-right:6px; vertical-align:middle;
+    box-shadow:0 0 8px #22c55e;
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  .code-body{
+    position:relative; padding:20px 22px 22px; overflow-x:auto;
+    font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.7; color:var(--code-fg);
+  }
+  .code-body pre{ margin:0; }
+  .tok-comment{ color:#9ca3af; font-style:italic; }
+  .tok-key{ color:#f0abfc; }
+  .tok-prop{ color:#7dd3fc; }
+  .tok-val{ color:#fde68a; }
+  .tok-fn{ color:#86efac; }
+  .tok-str{ color:#fcd34d; }
+  .tok-num{ color:#fda4af; }
+  .tok-sel{ color:#c4b5fd; }
+  .tok-punct{ color:#9ca3af; }
+
+  .copy-btn{
+    position:absolute; top:14px; right:14px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1);
+    color:#e9e6ff; padding:8px 14px; border-radius:10px;
+    font-size:12px; font-weight:500; cursor:pointer;
+    display:inline-flex; gap:6px; align-items:center;
+    transition:all .15s; font-family:'Prompt',sans-serif;
+  }
+  .copy-btn:hover{ background:rgba(255,255,255,.12); transform:translateY(-1px); }
+  .copy-btn.copied{ background:linear-gradient(135deg, #10b981, #14b8a6); border-color:transparent; }
+
+  /* Theme toggle */
+  .theme-btn{
+    width:44px; height:44px; border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--surface-strong); border:1px solid var(--border);
+    cursor:pointer; transition:transform .15s;
+  }
+  .theme-btn:hover{ transform:rotate(15deg); }
+
+  /* Subtle entrance */
+  @keyframes slideUp { from{opacity:0; transform:translateY(20px)} to{opacity:1; transform:translateY(0)} }
+  .anim-up{ animation: slideUp .7s ease-out both; }
+  .anim-up.d1{ animation-delay:.05s }
+  .anim-up.d2{ animation-delay:.15s }
+  .anim-up.d3{ animation-delay:.25s }
+  .anim-up.d4{ animation-delay:.35s }
+
+  /* footer credit */
+  .credit{
+    font-size:12px; color:var(--ink-soft); text-align:center; margin-top:28px; padding-bottom:30px;
+  }
+  .credit b{ color:var(--ink); font-weight:600; }
+
+  /* breakpoint indicator under ruler */
+  .indicator{
+    position:absolute; top:-4px; width:2px; height:14px; background:var(--accent);
+    transform:translateX(-1px); border-radius:2px;
+    box-shadow:0 0 0 4px rgba(124,58,237,.18);
+  }
+
+  .info-line{ font-size:13px; color:var(--ink-soft); }
+  .info-line b{ color:var(--ink); font-weight:600; }
+
+  /* prevent text selection during drag */
+  .dragging-active, .dragging-active *{ user-select:none !important; cursor:ew-resize !important; }
+
+  @media (max-width: 720px){
+    .pill{ padding:8px 12px; min-width:60px; font-size:12px; }
+    .preview-shell{ height:440px; }
+  }
+</style>
+</head>
+<body>
+<main class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-10">
+
+  <!-- Top bar -->
+  <div class="flex items-center justify-between mb-8 anim-up">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white" style="background:linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow:0 8px 20px -8px rgba(124,58,237,.5)">B</div>
+      <div>
+        <div class="text-sm font-semibold" style="color:var(--ink)">BUGpairoj · Learn</div>
+        <div class="text-xs" style="color:var(--ink-soft)">CSS Interactive Series</div>
+      </div>
+    </div>
+    <button id="themeBtn" class="theme-btn" title="สลับธีม">
+      <svg id="themeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink)"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </div>
+
+  <!-- Hero -->
+  <header class="text-center mb-8 anim-up d1">
+    <div class="text-xs font-semibold tracking-[.3em]" style="color:var(--accent)">CSS · INTERACTIVE TUTORIAL</div>
+    <h1 class="display-title text-5xl sm:text-6xl md:text-7xl mt-4">
+      Responsive <span class="gradient-text">Layout</span>
+    </h1>
+    <p class="mt-4 text-base sm:text-lg" style="color:var(--ink-soft)">ลากปรับขนาด · ดู layout เปลี่ยนแบบ real-time · copy โค้ดไปใช้ได้ทันที</p>
+  </header>
+
+  <!-- Device pills + current px -->
+  <div class="flex flex-wrap items-center justify-center gap-4 mb-5 anim-up d2">
+    <div class="pill-track" id="pillTrack">
+      <button class="pill" data-w="375">MOBILE<small>&lt; 480px</small></button>
+      <button class="pill" data-w="600">TABLET<small>≥ 480px</small></button>
+      <button class="pill active" data-w="900">LAPTOP<small>≥ 768px</small></button>
+      <button class="pill" data-w="1200">DESKTOP<small>≥ 1024px</small></button>
+    </div>
+    <div class="badge-px"><span id="currentPx">900</span>px</div>
+  </div>
+
+  <!-- Ruler -->
+  <div class="mb-6 anim-up d2">
+    <div class="relative">
+      <div class="ruler"></div>
+      <div class="indicator" id="indicator" style="left:0%"></div>
+    </div>
+    <div class="ruler-marks mt-2">
+      <span style="left:0%">0px</span>
+      <span style="left:33.33%">480px</span>
+      <span style="left:55.56%">768px</span>
+      <span style="left:88.89%">1024px+</span>
+    </div>
+  </div>
+
+  <!-- Preview shell -->
+  <div class="preview-shell glass anim-up d3" id="previewShell">
+    <div class="preview-canvas">
+      <div class="preview-frame" id="previewFrame" style="width:900px; max-width:100%">
+        <div class="demo-layout">
+          <div class="layout">
+            <div class="cell cell-header">
+              <span class="tag tag-header">HEADER</span>
+              <div style="margin-top:18px">
+                <div class="skeleton-line w-40" style="background:rgba(255,255,255,.7)"></div>
+              </div>
+            </div>
+            <div class="cell cell-nav">
+              <span class="tag tag-nav">NAV</span>
+              <div style="margin-top:18px; display:flex; gap:14px">
+                <div class="skeleton-line" style="width:40px"></div>
+                <div class="skeleton-line" style="width:40px"></div>
+                <div class="skeleton-line" style="width:40px"></div>
+                <div class="skeleton-line" style="width:40px"></div>
+              </div>
+            </div>
+            <div class="cell cell-aside1">
+              <span class="tag tag-aside">ASIDE</span>
+              <div style="margin-top:22px">
+                <div class="skeleton-block" style="height:30px"></div>
+                <div class="skeleton-line w-80"></div>
+                <div class="skeleton-line w-60"></div>
+                <div class="skeleton-block" style="margin-top:14px; height:30px"></div>
+                <div class="skeleton-line w-80"></div>
+              </div>
+            </div>
+            <div class="cell cell-main">
+              <span class="tag tag-main">MAIN</span>
+              <div style="margin-top:22px">
+                <div class="skeleton-line w-80"></div>
+                <div class="skeleton-line w-60"></div>
+                <div class="skeleton-line w-80"></div>
+                <div style="height:120px; margin-top:16px; border-radius:8px; background:rgba(255,255,255,.55)"></div>
+                <div class="skeleton-line w-80" style="margin-top:14px"></div>
+                <div class="skeleton-line w-60"></div>
+                <div class="skeleton-line w-40"></div>
+              </div>
+            </div>
+            <div class="cell cell-aside2">
+              <span class="tag tag-aside">ASIDE</span>
+              <div style="margin-top:22px">
+                <div class="skeleton-block" style="height:24px"></div>
+                <div class="skeleton-line w-80"></div>
+                <div class="skeleton-line w-60"></div>
+              </div>
+            </div>
+            <div class="cell cell-footer">
+              <span class="tag tag-footer">FOOTER</span>
+              <div style="margin-top:18px">
+                <div class="skeleton-line w-40" style="background:rgba(255,255,255,.5)"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="resize-handle" id="resizeHandle" title="ลากเพื่อปรับขนาด"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info line -->
+  <div class="mt-6 mb-4 flex flex-wrap items-center justify-between gap-3 anim-up d3">
+    <div class="info-line">
+      <b>Active breakpoint:</b> <span id="activeBp" style="color:var(--accent); font-weight:600">≥ 768px</span> · layout: <span id="activeName" style="color:var(--ink); font-weight:500">three columns (holy grail)</span>
+    </div>
+    <div class="info-line">
+      <span style="opacity:.7">เคล็ดลับ:</span> <b>ลากปุ่มสีม่วงด้านขวา</b> ของกรอบเพื่อปรับขนาด หรือกด pill เพื่อ snap
+    </div>
+  </div>
+
+  <!-- Code panel -->
+  <div class="code-panel anim-up d4">
+    <div class="code-tabs">
+      <div class="code-tab" data-bp="base"><span class="code-dot" style="display:none"></span>Base · single column</div>
+      <div class="code-tab" data-bp="480">≥ 480px · two columns</div>
+      <div class="code-tab active" data-bp="768">≥ 768px · three columns</div>
+      <div class="code-tab" data-bp="1024">≥ 1024px · wider sidebars</div>
+    </div>
+    <div class="code-body">
+      <button class="copy-btn" id="copyBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span id="copyLabel">Copy</span>
+      </button>
+      <pre id="codeOut"></pre>
+    </div>
+  </div>
+
+  <!-- Full code section -->
+  <div class="mt-8 glass rounded-2xl p-6 anim-up d4">
+    <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+      <div>
+        <div class="text-lg font-semibold" style="color:var(--ink)">📦 Full CSS — copy ไปใช้งานได้ทันที</div>
+        <div class="text-sm" style="color:var(--ink-soft)">รวมทุก breakpoint ในไฟล์เดียว · ใช้ container query ทำให้ component ตอบสนองตาม parent ไม่ใช่ viewport</div>
+      </div>
+    </div>
+    <div class="code-panel">
+      <div class="code-body" style="padding-top:50px">
+        <button class="copy-btn" id="copyFullBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="copyFullLabel">Copy all</span>
+        </button>
+        <pre id="fullCodeOut"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="credit anim-up d4">
+    <b>AI Pairoj</b> — by <b>BUGpairoj Group</b> · CSS Interactive Tutorial · Container Query + CSS Grid
+  </div>
+
+</main>
+
+<script>
+/* ============================================================
+   Responsive Layout Playground
+   - drag/click to resize the preview frame
+   - layout reflows using @container queries
+   - code panel switches based on active breakpoint
+   ============================================================ */
+
+const BP = { mobile: 480, tablet: 768, laptop: 1024 };
+const MIN_W = 280, MAX_W = 1400;
+
+const frame = document.getElementById('previewFrame');
+const shell = document.getElementById('previewShell');
+const handle = document.getElementById('resizeHandle');
+const currentPx = document.getElementById('currentPx');
+const indicator = document.getElementById('indicator');
+const activeBp = document.getElementById('activeBp');
+const activeName = document.getElementById('activeName');
+
+const codeOut = document.getElementById('codeOut');
+const fullCodeOut = document.getElementById('fullCodeOut');
+const tabs = document.querySelectorAll('.code-tab');
+const pills = document.querySelectorAll('.pill');
+
+let currentW = 900;
+let manualTab = null; // null = auto-follow current width
+
+/* ----- code snippets (with simple syntax highlight) ----- */
+const SNIPPETS = {
+  base: `<span class="tok-comment">/* Base — single column stack (mobile-first) */</span>
+<span class="tok-sel">.layout</span> <span class="tok-punct">{</span>
+  <span class="tok-prop">display</span><span class="tok-punct">:</span> <span class="tok-val">grid</span><span class="tok-punct">;</span>
+  <span class="tok-prop">gap</span><span class="tok-punct">:</span> <span class="tok-num">10px</span><span class="tok-punct">;</span>
+  <span class="tok-prop">grid-template-columns</span><span class="tok-punct">:</span> <span class="tok-num">1fr</span><span class="tok-punct">;</span>
+  <span class="tok-prop">grid-template-rows</span><span class="tok-punct">:</span> <span class="tok-val">auto auto auto</span> <span class="tok-num">1fr</span> <span class="tok-val">auto auto</span><span class="tok-punct">;</span>
+  <span class="tok-prop">grid-template-areas</span><span class="tok-punct">:</span>
+    <span class="tok-str">'header'</span>
+    <span class="tok-str">'nav'</span>
+    <span class="tok-str">'aside1'</span>
+    <span class="tok-str">'main'</span>
+    <span class="tok-str">'aside2'</span>
+    <span class="tok-str">'footer'</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span>`,
+
+  '480': `<span class="tok-comment">/* ≥ 480px — sidebar + main, footer/aside stacked */</span>
+<span class="tok-key">@container</span> <span class="tok-fn">(min-width: 480px)</span> <span class="tok-punct">{</span>
+  <span class="tok-sel">.layout</span> <span class="tok-punct">{</span>
+    <span class="tok-prop">grid-template-columns</span><span class="tok-punct">:</span> <span class="tok-num">5rem 1fr</span><span class="tok-punct">;</span>
+    <span class="tok-prop">grid-template-areas</span><span class="tok-punct">:</span>
+      <span class="tok-str">'header header'</span>
+      <span class="tok-str">'nav    nav'</span>
+      <span class="tok-str">'aside1 main'</span>
+      <span class="tok-str">'aside1 aside2'</span>
+      <span class="tok-str">'footer footer'</span><span class="tok-punct">;</span>
+  <span class="tok-punct">}</span>
+<span class="tok-punct">}</span>`,
+
+  '768': `<span class="tok-comment">/* ≥ 768px — three columns (holy grail) */</span>
+<span class="tok-key">@container</span> <span class="tok-fn">(min-width: 768px)</span> <span class="tok-punct">{</span>
+  <span class="tok-sel">.layout</span> <span class="tok-punct">{</span>
+    <span class="tok-prop">grid-template-columns</span><span class="tok-punct">:</span> <span class="tok-num">6rem 1fr 6rem</span><span class="tok-punct">;</span>
+    <span class="tok-prop">grid-template-areas</span><span class="tok-punct">:</span>
+      <span class="tok-str">'header header header'</span>
+      <span class="tok-str">'nav    nav    nav'</span>
+      <span class="tok-str">'aside1 main   aside2'</span>
+      <span class="tok-str">'footer footer footer'</span><span class="tok-punct">;</span>
+  <span class="tok-punct">}</span>
+<span class="tok-punct">}</span>`,
+
+  '1024': `<span class="tok-comment">/* ≥ 1024px — wider sidebars, same areas */</span>
+<span class="tok-key">@container</span> <span class="tok-fn">(min-width: 1024px)</span> <span class="tok-punct">{</span>
+  <span class="tok-sel">.layout</span> <span class="tok-punct">{</span>
+    <span class="tok-prop">grid-template-columns</span><span class="tok-punct">:</span> <span class="tok-num">8rem 1fr 8rem</span><span class="tok-punct">;</span>
+  <span class="tok-punct">}</span>
+<span class="tok-punct">}</span>`
+};
+
+const RAW_SNIPPETS = {
+  base: `/* Base — single column stack (mobile-first) */
+.layout {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto auto 1fr auto auto;
+  grid-template-areas:
+    'header'
+    'nav'
+    'aside1'
+    'main'
+    'aside2'
+    'footer';
+}`,
+  '480': `/* ≥ 480px — sidebar + main, footer/aside stacked */
+@container (min-width: 480px) {
+  .layout {
+    grid-template-columns: 5rem 1fr;
+    grid-template-areas:
+      'header header'
+      'nav    nav'
+      'aside1 main'
+      'aside1 aside2'
+      'footer footer';
+  }
+}`,
+  '768': `/* ≥ 768px — three columns (holy grail) */
+@container (min-width: 768px) {
+  .layout {
+    grid-template-columns: 6rem 1fr 6rem;
+    grid-template-areas:
+      'header header header'
+      'nav    nav    nav'
+      'aside1 main   aside2'
+      'footer footer footer';
+  }
+}`,
+  '1024': `/* ≥ 1024px — wider sidebars, same areas */
+@container (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 8rem 1fr 8rem;
+  }
+}`
+};
+
+const FULL_CODE_RAW = `/* =========================================================
+   Responsive Layout — Holy Grail with Container Queries
+   by AI Pairoj — BUGpairoj Group
+   ========================================================= */
+
+/* parent must declare a container so children can query it */
+.container {
+  container-type: inline-size;
+  container-name: layout;
+}
+
+/* Base — mobile-first single column */
+.layout {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    'header'
+    'nav'
+    'aside1'
+    'main'
+    'aside2'
+    'footer';
+}
+
+/* ≥ 480px — sidebar appears */
+@container layout (min-width: 480px) {
+  .layout {
+    grid-template-columns: 5rem 1fr;
+    grid-template-areas:
+      'header header'
+      'nav    nav'
+      'aside1 main'
+      'aside1 aside2'
+      'footer footer';
+  }
+}
+
+/* ≥ 768px — three columns (holy grail) */
+@container layout (min-width: 768px) {
+  .layout {
+    grid-template-columns: 6rem 1fr 6rem;
+    grid-template-areas:
+      'header header header'
+      'nav    nav    nav'
+      'aside1 main   aside2'
+      'footer footer footer';
+  }
+}
+
+/* ≥ 1024px — wider sidebars */
+@container layout (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 8rem 1fr 8rem;
+  }
+}
+
+/* areas */
+.layout > header  { grid-area: header; }
+.layout > nav     { grid-area: nav; }
+.layout > .aside1 { grid-area: aside1; }
+.layout > main    { grid-area: main; }
+.layout > .aside2 { grid-area: aside2; }
+.layout > footer  { grid-area: footer; }
+
+/* fallback for browsers without container query support */
+@supports not (container-type: inline-size) {
+  @media (min-width: 480px) { .layout { grid-template-columns: 5rem 1fr; } }
+  @media (min-width: 768px) { .layout { grid-template-columns: 6rem 1fr 6rem; } }
+  @media (min-width: 1024px) { .layout { grid-template-columns: 8rem 1fr 8rem; } }
+}
+`;
+
+const FULL_CODE_HTML = `<span class="tok-comment">/* =========================================================
+   Responsive Layout — Holy Grail with Container Queries
+   by AI Pairoj — BUGpairoj Group
+   ========================================================= */</span>
+
+<span class="tok-comment">/* parent must declare a container so children can query it */</span>
+<span class="tok-sel">.container</span> <span class="tok-punct">{</span>
+  <span class="tok-prop">container-type</span><span class="tok-punct">:</span> <span class="tok-val">inline-size</span><span class="tok-punct">;</span>
+  <span class="tok-prop">container-name</span><span class="tok-punct">:</span> <span class="tok-val">layout</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span>
+
+<span class="tok-comment">/* Base — mobile-first single column */</span>
+<span class="tok-sel">.layout</span> <span class="tok-punct">{</span>
+  <span class="tok-prop">display</span><span class="tok-punct">:</span> <span class="tok-val">grid</span><span class="tok-punct">;</span>
+  <span class="tok-prop">gap</span><span class="tok-punct">:</span> <span class="tok-num">10px</span><span class="tok-punct">;</span>
+  <span class="tok-prop">grid-template-columns</span><span class="tok-punct">:</span> <span class="tok-num">1fr</span><span class="tok-punct">;</span>
+  <span class="tok-prop">grid-template-areas</span><span class="tok-punct">:</span>
+    <span class="tok-str">'header'</span>
+    <span class="tok-str">'nav'</span>
+    <span class="tok-str">'aside1'</span>
+    <span class="tok-str">'main'</span>
+    <span class="tok-str">'aside2'</span>
+    <span class="tok-str">'footer'</span><span class="tok-punct">;</span>
+<span class="tok-punct">}</span>
+
+<span class="tok-comment">/* ≥ 480px — sidebar appears */</span>
+<span class="tok-key">@container</span> <span class="tok-val">layout</span> <span class="tok-fn">(min-width: 480px)</span> <span class="tok-punct">{</span>
+  <span class="tok-sel">.layout</span> <span class="tok-punct">{</span>
+    <span class="tok-prop">grid-template-columns</span><span class="tok-punct">:</span> <span class="tok-num">5rem 1fr</span><span class="tok-punct">;</span>
+    <span class="tok-prop">grid-template-areas</span><span class="tok-punct">:</span>
+      <span class="tok-str">'header header'</span>
+      <span class="tok-str">'nav    nav'</span>
+      <span class="tok-str">'aside1 main'</span>
+      <span class="tok-str">'aside1 aside2'</span>
+      <span class="tok-str">'footer footer'</span><span class="tok-punct">;</span>
+  <span class="tok-punct">}</span>
+<span class="tok-punct">}</span>
+
+<span class="tok-comment">/* ≥ 768px — three columns (holy grail) */</span>
+<span class="tok-key">@container</span> <span class="tok-val">layout</span> <span class="tok-fn">(min-width: 768px)</span> <span class="tok-punct">{</span>
+  <span class="tok-sel">.layout</span> <span class="tok-punct">{</span>
+    <span class="tok-prop">grid-template-columns</span><span class="tok-punct">:</span> <span class="tok-num">6rem 1fr 6rem</span><span class="tok-punct">;</span>
+    <span class="tok-prop">grid-template-areas</span><span class="tok-punct">:</span>
+      <span class="tok-str">'header header header'</span>
+      <span class="tok-str">'nav    nav    nav'</span>
+      <span class="tok-str">'aside1 main   aside2'</span>
+      <span class="tok-str">'footer footer footer'</span><span class="tok-punct">;</span>
+  <span class="tok-punct">}</span>
+<span class="tok-punct">}</span>
+
+<span class="tok-comment">/* ≥ 1024px — wider sidebars */</span>
+<span class="tok-key">@container</span> <span class="tok-val">layout</span> <span class="tok-fn">(min-width: 1024px)</span> <span class="tok-punct">{</span>
+  <span class="tok-sel">.layout</span> <span class="tok-punct">{</span>
+    <span class="tok-prop">grid-template-columns</span><span class="tok-punct">:</span> <span class="tok-num">8rem 1fr 8rem</span><span class="tok-punct">;</span>
+  <span class="tok-punct">}</span>
+<span class="tok-punct">}</span>
+
+<span class="tok-comment">/* areas */</span>
+<span class="tok-sel">.layout > header</span>  <span class="tok-punct">{</span> <span class="tok-prop">grid-area</span><span class="tok-punct">:</span> <span class="tok-val">header</span><span class="tok-punct">; }</span>
+<span class="tok-sel">.layout > nav</span>     <span class="tok-punct">{</span> <span class="tok-prop">grid-area</span><span class="tok-punct">:</span> <span class="tok-val">nav</span><span class="tok-punct">; }</span>
+<span class="tok-sel">.layout > .aside1</span> <span class="tok-punct">{</span> <span class="tok-prop">grid-area</span><span class="tok-punct">:</span> <span class="tok-val">aside1</span><span class="tok-punct">; }</span>
+<span class="tok-sel">.layout > main</span>    <span class="tok-punct">{</span> <span class="tok-prop">grid-area</span><span class="tok-punct">:</span> <span class="tok-val">main</span><span class="tok-punct">; }</span>
+<span class="tok-sel">.layout > .aside2</span> <span class="tok-punct">{</span> <span class="tok-prop">grid-area</span><span class="tok-punct">:</span> <span class="tok-val">aside2</span><span class="tok-punct">; }</span>
+<span class="tok-sel">.layout > footer</span>  <span class="tok-punct">{</span> <span class="tok-prop">grid-area</span><span class="tok-punct">:</span> <span class="tok-val">footer</span><span class="tok-punct">; }</span>`;
+
+fullCodeOut.innerHTML = FULL_CODE_HTML;
+
+/* ----- determine active breakpoint from width ----- */
+function bpFromWidth(w){
+  if (w >= BP.laptop) return '1024';
+  if (w >= BP.tablet) return '768';
+  if (w >= BP.mobile) return '480';
+  return 'base';
+}
+const BP_NAMES = {
+  base: { label: 'Base · &lt; 480px', name: 'single column stack' },
+  '480': { label: '≥ 480px', name: 'sidebar + main' },
+  '768': { label: '≥ 768px', name: 'three columns (holy grail)' },
+  '1024': { label: '≥ 1024px', name: 'wider sidebars' }
+};
+
+/* ----- set preview width & sync everything ----- */
+function setWidth(w){
+  // get the available area (canvas width minus the 14px left padding & space for handle)
+  const shellRect = shell.getBoundingClientRect();
+  const maxAllowed = Math.min(MAX_W, shellRect.width - 28);
+  const clamped = Math.max(MIN_W, Math.min(maxAllowed, w));
+  currentW = clamped;
+  frame.style.width = clamped + 'px';
+  currentPx.textContent = Math.round(clamped);
+
+  // ruler indicator: position based on 0 - 1400px scale
+  const pct = Math.min(100, (clamped / 1400) * 100);
+  indicator.style.left = pct + '%';
+
+  // active breakpoint
+  const bp = bpFromWidth(clamped);
+  const info = BP_NAMES[bp];
+  activeBp.innerHTML = info.label;
+  activeName.textContent = info.name;
+
+  // sync pills (just visual based on band)
+  pills.forEach(p => p.classList.remove('active'));
+  let pillW;
+  if (clamped < BP.mobile) pillW = '375';
+  else if (clamped < BP.tablet) pillW = '600';
+  else if (clamped < BP.laptop) pillW = '900';
+  else pillW = '1200';
+  pills.forEach(p => { if (p.dataset.w === pillW) p.classList.add('active'); });
+
+  // sync code tab unless user manually selected
+  if (manualTab === null) {
+    tabs.forEach(t => t.classList.remove('active'));
+    const tab = document.querySelector(`.code-tab[data-bp="${bp}"]`);
+    if (tab) tab.classList.add('active');
+    codeOut.innerHTML = SNIPPETS[bp];
+  }
+}
+
+/* ----- pill click ----- */
+pills.forEach(p => {
+  p.addEventListener('click', () => {
+    const w = parseInt(p.dataset.w, 10);
+    manualTab = null;
+    setWidth(w);
+  });
+});
+
+/* ----- code tab click (manual override) ----- */
+tabs.forEach(t => {
+  t.addEventListener('click', () => {
+    tabs.forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    const bp = t.dataset.bp;
+    codeOut.innerHTML = SNIPPETS[bp];
+    manualTab = bp;
+  });
+});
+
+/* ----- drag to resize ----- */
+let dragging = false, startX = 0, startW = 0;
+
+function onDown(e){
+  dragging = true;
+  handle.classList.add('dragging');
+  document.body.classList.add('dragging-active');
+  const point = e.touches ? e.touches[0] : e;
+  startX = point.clientX;
+  startW = currentW;
+  manualTab = null; // resume auto-follow
+  e.preventDefault();
+}
+function onMove(e){
+  if (!dragging) return;
+  const point = e.touches ? e.touches[0] : e;
+  const dx = point.clientX - startX;
+  setWidth(startW + dx);
+}
+function onUp(){
+  if (!dragging) return;
+  dragging = false;
+  handle.classList.remove('dragging');
+  document.body.classList.remove('dragging-active');
+}
+handle.addEventListener('mousedown', onDown);
+window.addEventListener('mousemove', onMove);
+window.addEventListener('mouseup', onUp);
+handle.addEventListener('touchstart', onDown, {passive:false});
+window.addEventListener('touchmove', onMove, {passive:false});
+window.addEventListener('touchend', onUp);
+
+/* ----- click anywhere on canvas to set width to that x ----- */
+shell.addEventListener('dblclick', (e) => {
+  const rect = shell.getBoundingClientRect();
+  const x = e.clientX - rect.left - 14;
+  manualTab = null;
+  setWidth(Math.max(MIN_W, x));
+});
+
+/* ----- copy ----- */
+function copyText(text, btn, labelEl, label){
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('copied');
+    labelEl.textContent = 'Copied ✓';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      labelEl.textContent = label;
+    }, 1600);
+  });
+}
+document.getElementById('copyBtn').addEventListener('click', (e) => {
+  const activeTab = document.querySelector('.code-tab.active');
+  const bp = activeTab ? activeTab.dataset.bp : 'base';
+  copyText(RAW_SNIPPETS[bp], e.currentTarget, document.getElementById('copyLabel'), 'Copy');
+});
+document.getElementById('copyFullBtn').addEventListener('click', (e) => {
+  copyText(FULL_CODE_RAW, e.currentTarget, document.getElementById('copyFullLabel'), 'Copy all');
+});
+
+/* ----- theme toggle ----- */
+const themeBtn = document.getElementById('themeBtn');
+const themeIcon = document.getElementById('themeIcon');
+const moonIcon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+const sunIcon = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  themeIcon.innerHTML = (t === 'dark') ? moonIcon : sunIcon;
+  try { localStorage.setItem('bp-theme', t); } catch(e){}
+}
+themeBtn.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+});
+try {
+  const saved = localStorage.getItem('bp-theme');
+  if (saved) applyTheme(saved);
+} catch(e){}
+
+/* ----- init ----- */
+function init(){
+  // ensure default fits the available area
+  setWidth(900);
+}
+window.addEventListener('resize', () => setWidth(currentW));
+init();
+</script>
+</body>
+</html>
